@@ -1,0 +1,155 @@
+telecom:
+  bucket:
+    bucketType: "T"
+    validity: 30
+    status: "ACTIVE"
+    networkId: 16
+    createdBy: "AI_AGENT"
+    iterativeBucketYn: "N"
+    iterativeCounts: 0
+    rollOverYn: "N"
+    extendValidityYn: "N"
+    dayType: 0
+    priority:  1
+    unlimitedUsageYn: "N"
+    unitType: "MB"
+
+  bundle:
+    networkId: 16
+    createdBy: "AI_AGENT"
+    simImsiFlag: "S"
+    immediateFlag: "Y"
+    validityDays: 30
+    includeExcludeFlag: "I"
+    rangeFrom: 1
+    rangeTo: 999999999999999
+    activationNotificationType: "SMS"
+    expiryNotificationType: "SMS"
+    expiryNotificationThreshold: 1
+    planExpNotifThresholdHrs: 24
+    zoneBasedVipPlanFlagYn: "N"
+
+  serviceplan:
+    common:
+      networkId: 16
+      priority: 1
+      status: "CR"
+      createdBy: "AI_AGENT"
+      planHoursFrom: 0
+      planHoursTo: 23
+      limitedHoursYn: "N"
+      limitedNetworksYn: "N"
+      bndlWithSpYn: "N"
+      groupsAllowed: "NO"
+      zoneBasedVipPlanFlagYn: "N"
+
+    rating:
+      servicePlanType: "R"
+      defaults:
+        allowMtc: "Y"
+        allowMoc: "Y"
+        allowNldMo: "Y"
+        allowIldMo: "Y"
+        ratingType: "S"
+        allowData: "N"
+        allowNtnlRmData: "N"
+        allowIntRmData: "N"
+      types:
+        VOICE:
+          typeOfService: 1
+        SMS:
+          typeOfService: 2
+        DATA:
+          typeOfService: 3
+          allowData: "Y"
+          allowNtnlRmData: "Y"
+          allowIntRmData: "N"
+        MMS:
+          typeOfService: 4
+        VIDEO:
+          typeOfService: 5
+        NATIONAL_ROAMING:
+          typeOfService: 6
+        INTERNATIONAL_ROAMING:
+          typeOfService: 7
+        CALL_FORWARDING:
+          typeOfService: 8
+        CUSTOMER_GROUP:
+          typeOfService: 9
+          groupsAllowed: "YES"
+        CALLING_CIRCLE:
+          typeOfService: 10
+          groupsAllowed: "YES"
+        FRIENDS_AND_FAMILY:
+          typeOfService: 11
+          groupsAllowed: "YES"
+        CBS:
+          typeOfService: 12
+        HOMEZONE:
+          typeOfService: 13
+        MLD:
+          typeOfService: 14
+        COMMUNITY_ACCOUNT:
+          typeOfService: 15
+        VMS:
+          typeOfService: 130
+
+    billing:
+      servicePlanType: "B"
+      types:
+        CALL_ALERT:
+          typeOfService: 101
+        FLASH_MESSAGE:
+          typeOfService: 102
+        CALL_WAITING:
+          typeOfService: 103
+        CALL_CONFERENCE:
+          typeOfService: 104
+        BARRING_GPRS_IN_ROAMING:
+          typeOfService: 105
+        MISSED_CALL_ALERTS:
+          typeOfService: 106
+        CLIP:
+          typeOfService: 107
+        CLIR:
+          typeOfService: 108
+        CRBT:
+          typeOfService: 109
+        MISSED_CALL_ALERTS_PLUS:
+          typeOfService: 110
+        VOICEMAIL:
+          typeOfService: 118
+        CALL_FILTER:
+          typeOfService: 119
+        BLACK_BERRY:
+          typeOfService: 120
+        CALLER_ID:
+          typeOfService: 121
+        IPTV:
+          typeOfService: 122
+        CALL_BARRING:
+          typeOfService: 123
+        SELECTIVE_CALL_ENABLING:
+          typeOfService: 124
+        CONCESSIONAL_LOCATION:
+          typeOfService: 125
+        SELECTIVE_LOCATION_ENABLING:
+          typeOfService: 126
+        VMS_SERVICE:
+          typeOfService: 127
+
+  periodiccharge:
+    currency: "INR"
+    taxIncluded: true
+    status: "ACTIVE"
+    createdBy: "AI_AGENT"
+
+  tariff-plan:
+    network-id: 1
+    asp-type: U
+    validity-days: 365
+
+  default-service-plans:
+    voice: 1061
+    sms: 1062
+    data: 1063

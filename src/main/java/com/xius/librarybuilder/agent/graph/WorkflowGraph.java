@@ -1,59 +1,141 @@
 package com.xius.librarybuilder.agent.graph;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.xius.librarybuilder.agent.execution.WorkflowCancellationRegistry;
 import com.xius.librarybuilder.agent.node.ApprovalNode;
 import com.xius.librarybuilder.agent.node.InterruptNode;
 import com.xius.librarybuilder.agent.node.ParseNode;
-import com.xius.librarybuilder.agent.node.ValidationNode;
 import com.xius.librarybuilder.agent.node.ToolNode;
+import com.xius.librarybuilder.agent.node.ValidationNode;
 import com.xius.librarybuilder.agent.state.AgentState;
+import com.xius.librarybuilder.exception.WorkflowCancelledException;
 
 @Service
 public class WorkflowGraph {
 
-	@Autowired
-	private ParseNode parseNode;
+    private static final Logger log = LoggerFactory.getLogger(WorkflowGraph.class);
 
-	@Autowired
-	private ValidationNode validationNode;
+    @Autowired
+    private ParseNode parseNode;
 
-	@Autowired
-	private InterruptNode interruptNode;
+    @Autowired
+    private ValidationNode validationNode;
 
-	@Autowired
-	private ApprovalNode approvalNode;
+    @Autowired
+    private InterruptNode interruptNode;
 
-	@Autowired
-	private ToolNode toolNode;
+    @Autowired
+    private ApprovalNode approvalNode;
 
-	public Object run(AgentState state) {
+    @Autowired
+    private ToolNode toolNode;
 
-		state = parseNode.execute(state);
+    @Autowired
+    private WorkflowCancellationRegistry cancellationRegistry;
 
-		return advance(state);
-	}
+    public Object run(AgentState state) {
 
-	/**
-	 * Continues an in-flight session without re-parsing the original prompt. Used
-	 * by /resume (after merging additionalInputs into the existing intent) and
-	 * /approve (after flipping state.approved).
-	 */
-	public Object advance(AgentState state) {
+        long workflowStart = System.currentTimeMillis();
 
-		state = validationNode.execute(state);
+        try {
 
-		if (!state.getValidationResult().isValid()) {
+            long parseStart = System.currentTimeMillis();
 
-			return interruptNode.execute(state);
-		}
+            state = parseNode.execute(state);
 
-		if (!state.isApproved()) {
+            log.info("ParseNode completed in {} ms",
+                    System.currentTimeMillis() - parseStart);
 
-			return approvalNode.execute(state);
-		}
+            checkCancelled(state);
 
-		return toolNode.execute(state);
-	}
+            Object result = advance(state);
+
+            log.info("Total Workflow completed in {} ms",
+                    System.currentTimeMillis() - workflowStart);
+
+            return result;
+
+        } catch (Exception e) {
+
+            log.error("Workflow failed after {} ms",
+                    System.currentTimeMillis() - workflowStart, e);
+
+            throw e;
+        }
+    }
+
+    /**
+     * Continues an in-flight session without re-parsing the original prompt.
+     */
+    public Object advance(AgentState state) {
+
+        long advanceStart = System.currentTimeMillis();
+
+        checkCancelled(state);
+
+        long validationStart = System.currentTimeMillis();
+
+        state = validationNode.execute(state);
+
+        log.info("ValidationNode completed in {} ms",
+                System.currentTimeMillis() - validationStart);
+
+        checkCancelled(state);
+
+        if (!state.getValidationResult().isValid()) {
+
+            long interruptStart = System.currentTimeMillis();
+
+            Object response = interruptNode.execute(state);
+
+            log.info("InterruptNode completed in {} ms",
+                    System.currentTimeMillis() - interruptStart);
+
+            log.info("Advance completed in {} ms",
+                    System.currentTimeMillis() - advanceStart);
+
+            return response;
+        }
+
+        if (!state.isApproved()) {
+
+            long approvalStart = System.currentTimeMillis();
+
+            Object response = approvalNode.execute(state);
+
+            log.info("ApprovalNode completed in {} ms",
+                    System.currentTimeMillis() - approvalStart);
+
+            log.info("Advance completed in {} ms",
+                    System.currentTimeMillis() - advanceStart);
+
+            return response;
+        }
+
+        checkCancelled(state);
+
+        long toolStart = System.currentTimeMillis();
+
+        Object response = toolNode.execute(state);
+
+        log.info("ToolNode completed in {} ms",
+                System.currentTimeMillis() - toolStart);
+
+        log.info("Advance completed in {} ms",
+                System.currentTimeMillis() - advanceStart);
+
+        return response;
+    }
+
+    private void checkCancelled(AgentState state) {
+
+        if (cancellationRegistry.isCancelled(state.getRequestId())) {
+
+            throw new WorkflowCancelledException(state.getRequestId());
+        }
+    }
 }

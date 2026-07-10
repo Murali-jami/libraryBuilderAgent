@@ -2,6 +2,10 @@ package com.xius.librarybuilder.service;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +15,8 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xius.librarybuilder.agent.execution.WorkflowCancellationRegistry;
+import com.xius.librarybuilder.exception.WorkflowCancelledException;
 import com.xius.librarybuilder.model.ParsedIntent;
 
 @Service
@@ -20,15 +26,22 @@ public class AiTariffParserService {
 
 	private final ChatClient chatClient;
 	private final ObjectMapper objectMapper;
+	private final ExecutorService workflowExecutor;
+	private final WorkflowCancellationRegistry cancellationRegistry;
 
-	public AiTariffParserService(ChatClient.Builder builder, ObjectMapper objectMapper) {
+	public AiTariffParserService(ChatClient.Builder builder, ObjectMapper objectMapper,
+			ExecutorService workflowExecutor, WorkflowCancellationRegistry cancellationRegistry) {
 
 		this.chatClient = builder.build();
 
 		this.objectMapper = objectMapper.copy().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+		this.workflowExecutor = workflowExecutor;
+
+		this.cancellationRegistry = cancellationRegistry;
 	}
 
-	public ParsedIntent parse(String userPrompt) {
+	public ParsedIntent parse(String userPrompt, String requestId) {
 
 		long start = System.currentTimeMillis();
 
@@ -36,22 +49,11 @@ public class AiTariffParserService {
 			throw new RuntimeException("Prompt cannot be empty");
 		}
 
-		log.info("AI parsing started. promptLength={}", userPrompt.length());
+		log.info("AI parsing started. requestId={}, promptLength={}", requestId, userPrompt.length());
 
 		String systemPrompt = loadPrompt();
 
-		String rawResponse;
-
-		try {
-
-			rawResponse = chatClient.prompt().system(systemPrompt).user(userPrompt).call().content();
-
-		} catch (Exception e) {
-
-			log.error("Failed while calling AI model", e);
-
-			throw new RuntimeException("Failed to get response from AI model", e);
-		}
+		String rawResponse = callModel(systemPrompt, userPrompt, requestId);
 
 		log.debug("Raw model response:\n{}", rawResponse);
 
@@ -83,6 +85,39 @@ public class AiTariffParserService {
 					""", rawResponse, e.getMessage(), e);
 
 			throw new RuntimeException("AI returned invalid JSON response", e);
+		}
+	}
+
+	private String callModel(String systemPrompt, String userPrompt, String requestId) {
+
+		Future<String> future = workflowExecutor.submit(
+				() -> chatClient.prompt().system(systemPrompt).user(userPrompt).call().content());
+
+		cancellationRegistry.registerTask(requestId, future);
+
+		try {
+
+			return future.get();
+
+		} catch (CancellationException e) {
+
+			throw new WorkflowCancelledException(requestId);
+
+		} catch (InterruptedException e) {
+
+			Thread.currentThread().interrupt();
+
+			throw new WorkflowCancelledException(requestId);
+
+		} catch (ExecutionException e) {
+
+			log.error("Failed while calling AI model", e.getCause());
+
+			throw new RuntimeException("Failed to get response from AI model", e.getCause());
+
+		} finally {
+
+			cancellationRegistry.unregisterTask(requestId);
 		}
 	}
 

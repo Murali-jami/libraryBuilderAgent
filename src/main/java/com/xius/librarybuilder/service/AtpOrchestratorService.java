@@ -23,8 +23,7 @@ public class AtpOrchestratorService {
 
 	private final BucketService bucketService;
 	private final BundleService bundleService;
-	private final ServicePlanService servicePlanService;
-	// private final PeriodicChargeService periodicChargeService;
+	private final ServicePlanCloneService servicePlanCloneService;
 	private final ServicePackageRepository servicePackageRepository;
 
 	public AtpResult createOrResolveAtp(ParsedIntent intent) {
@@ -33,100 +32,142 @@ public class AtpOrchestratorService {
 			throw new RuntimeException("At least one benefit is required to build an ATP");
 		}
 
-		Long networkId = intent.getNetworkId() != null ? intent.getNetworkId() : 16L;
+		Long networkId = intent.getNetworkId() != null
+				? intent.getNetworkId()
+				: 16L;
 
-		log.info("ATP orchestration started. atpName={}, networkId={}, benefitCount={}", intent.getAtpName(), networkId,
+		log.info(
+				"ATP orchestration started. atpName={}, networkId={}, benefitCount={}",
+				intent.getAtpName(),
+				networkId,
 				intent.getBenefits().size());
 
 		List<String> bucketIds = new ArrayList<>();
 
 		for (Benefit benefit : intent.getBenefits()) {
+
 			String bucketId = bucketService.resolveOrCreateBucket(benefit);
+
 			bucketIds.add(bucketId);
-			log.info("Bucket resolved. benefitType={}, bucketId={}", benefit.getType(), bucketId);
+
+			log.info(
+					"Bucket resolved. benefitType={}, bucketId={}",
+					benefit.getType(),
+					bucketId);
 		}
 
 		Long bundleId = bundleService.resolveOrCreateBundle(intent, bucketIds);
 
-		log.info("Bundle resolved. bundleId={}, bucketIds={}", bundleId, bucketIds);
+		log.info(
+				"Bundle resolved. bundleId={}, bucketIds={}",
+				bundleId,
+				bucketIds);
 
-		List<Long> servicePlanIds = new ArrayList<>();
-
-		for (Benefit benefit : intent.getBenefits()) {
-			try {
-				Long servicePlanId = servicePlanService.resolveOrCreateServicePlan(benefit.getType(), null, bundleId);
-
-				servicePlanIds.add(servicePlanId);
-
-				log.info("Service plan resolved. benefitType={}, servicePlanId={}", benefit.getType(), servicePlanId);
-
-			} catch (RuntimeException ex) {
-				log.warn("Skipping service plan for benefitType={}. reason={}", benefit.getType(), ex.getMessage());
-			}
-		}
-
-		BigDecimal charge = intent.getCharge() != null ? BigDecimal.valueOf(intent.getCharge()) : null;
-
-		// Optional<String> periodicChargeId = periodicChargeService.resolveOrCreatePeriodicCharge(bundleId, networkId,
-		// 		charge);
-
-		// String chargeId = periodicChargeId.orElse(null);
-
-		// log.info("Periodic charge resolved. chargeId={}", chargeId);
+		BigDecimal charge = intent.getCharge() != null
+				? BigDecimal.valueOf(intent.getCharge())
+				: null;
 
 		Long servicePackageId;
 
 		if (intent.getAtpName() != null) {
 
-			Optional<Long> existing = servicePackageRepository.findExistingAtp(networkId, intent.getAtpName());
+			Optional<Long> existing = servicePackageRepository.findExistingAtp(
+					networkId,
+					intent.getAtpName());
 
 			if (existing.isPresent()) {
+
 				servicePackageId = existing.get();
 
-				log.info("ATP REUSED from DB. servicePackageId={}, atpName={}", servicePackageId, intent.getAtpName());
+				log.info(
+						"ATP REUSED from DB. servicePackageId={}, atpName={}",
+						servicePackageId,
+						intent.getAtpName());
 
 			} else {
-				servicePackageId = servicePackageRepository.createAtp(
-				        intent.getAtpName(),
-				        networkId,
-				        null,
-				        charge,
-				        intent.getValidity(),
-				        intent.getValidity());
 
-				log.info("ATP CREATED. servicePackageId={}, atpName={}", servicePackageId, intent.getAtpName());
+				servicePackageId = servicePackageRepository.createAtp(
+						intent.getAtpName(),
+						networkId,
+						null,
+						charge,
+						intent.getValidity(),
+						intent.getValidity());
+
+				log.info(
+						"ATP CREATED. servicePackageId={}, atpName={}",
+						servicePackageId,
+						intent.getAtpName());
 			}
 
 		} else {
+
 			servicePackageId = servicePackageRepository.createAtp(
-			        null,
-			        networkId,
-			        null,
-			        charge,
-			        intent.getValidity(),
-			        intent.getValidity());
+					null,
+					networkId,
+					null,
+					charge,
+					intent.getValidity(),
+					intent.getValidity());
 
-			log.info("ATP CREATED without name. servicePackageId={}", servicePackageId);
+			log.info(
+					"ATP CREATED without name. servicePackageId={}",
+					servicePackageId);
 		}
 
-		for (Long servicePlanId : servicePlanIds) {
-			servicePackageRepository.mapServicePlanToAtp(servicePackageId, servicePlanId, networkId);
-		}
+		/*
+		 * Collect service types from benefits
+		 * Example: VOICE, SMS, DATA
+		 */
+		List<String> serviceTypes = intent.getBenefits()
+				.stream()
+				.map(Benefit::getType)
+				.filter(type -> type != null && !type.isBlank())
+				.distinct()
+				.toList();
 
-		log.info("Service plans mapped to ATP. servicePackageId={}, servicePlanIds={}", servicePackageId,
-				servicePlanIds);
-
-		servicePackageRepository.mapBundleToAtp(servicePackageId, bundleId, networkId);
-
-		log.info("Bundle mapped to ATP. servicePackageId={}, bundleId={}", servicePackageId, bundleId);
+		/*
+		 * Clone default service plans and map them to ATP
+		 */
+		servicePlanCloneService.createServicePlansAndMappings(
+				serviceTypes,
+				servicePackageId,
+				networkId);
 
 		log.info(
-				"ATP orchestration completed. servicePackageId={}, bundleId={}, bucketIds={}, servicePlanIds={}, chargeId={}",
-				servicePackageId, bundleId, bucketIds, servicePlanIds);
+				"Service plans cloned and mapped. servicePackageId={}, serviceTypes={}",
+				servicePackageId,
+				serviceTypes);
 
-		return new AtpResult(servicePackageId, bundleId, bucketIds, servicePlanIds);
+		/*
+		 * Map Bundle -> ATP
+		 */
+		servicePackageRepository.mapBundleToAtp(
+				servicePackageId,
+				bundleId,
+				networkId);
+
+		log.info(
+				"Bundle mapped to ATP. servicePackageId={}, bundleId={}",
+				servicePackageId,
+				bundleId);
+
+		log.info(
+				"ATP orchestration completed. servicePackageId={}, bundleId={}, bucketIds={}, serviceTypes={}",
+				servicePackageId,
+				bundleId,
+				bucketIds,
+				serviceTypes);
+
+		return new AtpResult(
+				servicePackageId,
+				bundleId,
+				bucketIds);
 	}
 
-	public record AtpResult(Long servicePackageId, Long bundleId, List<String> bucketIds, List<Long> servicePlanIds) {
+	public record AtpResult(
+			Long servicePackageId,
+			Long bundleId,
+			List<String> bucketIds) {
 	}
 }

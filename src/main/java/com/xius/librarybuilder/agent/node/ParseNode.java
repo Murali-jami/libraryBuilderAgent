@@ -25,7 +25,7 @@ public class ParseNode {
 
 		inputGuardrail.validate(state.getPrompt());
 
-		ParsedIntent intent = parserService.parse(state.getPrompt());
+		ParsedIntent intent = parserService.parse(state.getPrompt(), state.getRequestId());
 
 		intentGuardrail.validate(intent);
 

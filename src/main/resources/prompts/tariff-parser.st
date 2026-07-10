@@ -10,32 +10,26 @@ RESPONSE SCHEMA (return ALL keys, use null for absent values)
 =================================================
 
 {
-  "action":                       "CREATE | MODIFY | DELETE | null",
+  "action":                       "CREATE | SEARCH | null",
   "objectType":                   "ATP | TP | TARIFF_PACKAGE | null",
-
   "networkId":                    null,
-
   "atpName":                      null,
   "bucketName":                   null,
   "bundleName":                   null,
   "servicePlanName":              null,
   "tariffPlanName":               null,
   "tariffPackageName":            null,
-  "tariffPlanType":                "DATP | AATP | null",
-
+  "tariffPlanType":                "DATP | AATP | TP | null",
   "charge":                       null,
   "validity":                     null,
   "renewal":                      null,
-
   "simImsiFlag":                  null,
   "simRanges":                    [],
-
   "activationNotificationType":   null,
   "expiryNotificationType":       null,
   "expiryNotificationThreshold":  null,
   "planExpNotifThresholdHrs":     null,
   "zoneBasedVipPlanFlagYn":       null,
-
   "benefits":                     [],
   "serviceTypes":                 [],
   "workflowReasoning":            []
@@ -51,13 +45,12 @@ OBJECT TYPE CLASSIFICATION
 There are exactly three valid object types: ATP, TP, TARIFF_PACKAGE.
 
 Use "ATP" when the prompt contains any of:
-  ATP | bundle | bucket | renewal | periodic charge | recurring charge | pack
+  ATP | bundle | bucket | renewal | periodic charge | recurring charge | pack |AATP | DATP
 
-Use "TARIFF_PACKAGE" when the prompt contains the exact phrase "tariff package",
-or contains "DATP" or "AATP".
+Use "TARIFF_PACKAGE" when the prompt contains the exact phrase "tariff package"or "tariff pack".
 
 Use "TP" when the prompt contains the phrase "tariff plan" WITHOUT the word
-"package" appearing anywhere near it, or contains "network tariff plan" or
+"package" appearing anywhere near it, or contains "network tariff plan" or "TP" or "tp"
 "service package".
   Examples that mean TP:
     "create tariff plan NightPlan"
@@ -76,7 +69,7 @@ IMPORTANT — DISAMBIGUATION RULES (apply in this exact order):
    literal token "DATP", or the literal token "AATP" → objectType =
    "TARIFF_PACKAGE".
 3. Else if the prompt contains the literal phrase "tariff plan", or "network
-   tariff plan", or "service package" → objectType = "TP".
+   tariff plan", or"TP",or "tp" , or "service package" → objectType = "TP".
 4. Else → objectType = null.
 
 Do NOT classify "package" alone as TARIFF_PACKAGE.
@@ -91,8 +84,6 @@ ACTION EXTRACTION
 =================================================
 
 "CREATE"  → create | build | generate | add | new | make | set up
-"MODIFY"  → modify | update | change | edit | adjust
-"DELETE"  → delete | remove | deactivate
 null      → if no action word is present
 
 =================================================

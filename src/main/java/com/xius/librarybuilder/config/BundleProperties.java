@@ -48,4 +48,5 @@ public class BundleProperties {
     private Integer planExpNotifThresholdHrs;
 
     private String zoneBasedVipPlanFlagYn;
+    
 }

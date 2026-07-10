@@ -2,14 +2,18 @@ package com.xius.librarybuilder.service;
 
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xius.librarybuilder.agent.execution.WorkflowCancellationRegistry;
 import com.xius.librarybuilder.agent.state.AgentState;
 import com.xius.librarybuilder.agent.state.InMemoryStateStore;
 import com.xius.librarybuilder.agent.graph.WorkflowGraph;
+import com.xius.librarybuilder.agent.util.SessionUtil;
 import com.xius.librarybuilder.dto.ApprovalRequest;
 import com.xius.librarybuilder.dto.ResumeRequest;
 import com.xius.librarybuilder.dto.WorkflowRequest;
@@ -18,6 +22,8 @@ import com.xius.librarybuilder.model.ParsedIntent;
 
 @Service
 public class AgentWorkflowService {
+
+	private static final Logger log = LoggerFactory.getLogger(AgentWorkflowService.class);
 
 	@Autowired
 	private WorkflowGraph workflowGraph;
@@ -28,25 +34,49 @@ public class AgentWorkflowService {
 	@Autowired
 	private ObjectMapper objectMapper;
 
+	@Autowired
+	private WorkflowCancellationRegistry cancellationRegistry;
+
 	/**
 	 * Initial workflow request
 	 */
 	public Object executeWorkflow(WorkflowRequest request) {
 
+		boolean frontendSuppliedId = request.getRequestId() != null && !request.getRequestId().isBlank();
+
+		String requestId = resolveRequestId(request.getRequestId());
+
+		if (!frontendSuppliedId) {
+			log.warn("/api/parser/workflow arrived with NO requestId - generated fallback requestId={}. "
+					+ "This request can never be cancelled by the frontend, since the Stop button will "
+					+ "call /cancel with a different id than this one. Check that the frontend is sending "
+					+ "requestId in the request body.", requestId);
+		} else {
+			log.debug("/api/parser/workflow using frontend-supplied requestId={}", requestId);
+		}
+
 		AgentState state = new AgentState();
+
+		state.setRequestId(requestId);
 
 		state.setPrompt(request.getPrompt());
 
 		state.setApproved(request.getApproved() != null && request.getApproved());
 
-		return workflowGraph.run(state);
+	
+		cancellationRegistry.register(requestId);
+
+		try {
+
+			return workflowGraph.run(state);
+
+		} finally {
+
+			cancellationRegistry.unregister(requestId);
+		}
 	}
 
-	/**
-	 * Human-in-the-loop resume. Merges the answers the user just submitted directly
-	 * onto the previously parsed intent, then re-validates without going back
-	 * through the AI parser.
-	 */
+
 	public Object resumeWorkflow(ResumeRequest request) {
 
 		AgentState state = stateStore.get(request.getSessionId());
@@ -56,6 +86,10 @@ public class AgentWorkflowService {
 			throw new SessionNotFoundException("Session not found");
 		}
 
+		String requestId = resolveRequestId(request.getRequestId());
+
+		state.setRequestId(requestId);
+
 		if (request.getAdditionalInputs() != null) {
 
 			state.getVariables().putAll(request.getAdditionalInputs());
@@ -63,7 +97,16 @@ public class AgentWorkflowService {
 			mergeIntoIntent(state, request.getAdditionalInputs());
 		}
 
-		return workflowGraph.advance(state);
+		cancellationRegistry.register(requestId);
+
+		try {
+
+			return workflowGraph.advance(state);
+
+		} finally {
+
+			cancellationRegistry.unregister(requestId);
+		}
 	}
 
 	/**
@@ -83,9 +126,32 @@ public class AgentWorkflowService {
 			return buildRejectedResponse();
 		}
 
+		String requestId = resolveRequestId(request.getRequestId());
+
+		state.setRequestId(requestId);
+
 		state.setApproved(true);
 
-		return workflowGraph.advance(state);
+		cancellationRegistry.register(requestId);
+
+		try {
+
+			return workflowGraph.advance(state);
+
+		} finally {
+
+			cancellationRegistry.unregister(requestId);
+		}
+	}
+
+	public boolean cancelWorkflow(String requestId) {
+
+		return cancellationRegistry.cancel(requestId);
+	}
+
+	private String resolveRequestId(String requestId) {
+
+		return (requestId != null && !requestId.isBlank()) ? requestId : SessionUtil.createSessionId();
 	}
 
 	private void mergeIntoIntent(AgentState state, Map<String, Object> additionalInputs) {

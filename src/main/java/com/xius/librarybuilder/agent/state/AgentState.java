@@ -11,6 +11,16 @@ public class AgentState {
 
 	private String sessionId;
 
+	private String requestId;
+
+	public String getRequestId() {
+		return requestId;
+	}
+
+	public void setRequestId(String requestId) {
+		this.requestId = requestId;
+	}
+
 	public String getPrompt() {
 		return prompt;
 	}

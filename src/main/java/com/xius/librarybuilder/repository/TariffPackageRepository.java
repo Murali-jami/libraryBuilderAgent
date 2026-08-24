@@ -1,6 +1,5 @@
 package com.xius.librarybuilder.repository;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -10,7 +9,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import com.xius.librarybuilder.model.Benefit;
 import com.xius.librarybuilder.model.ParsedIntent;
 
 import lombok.RequiredArgsConstructor;
@@ -62,12 +60,6 @@ public class TariffPackageRepository {
 		log.info("Creating tariff package. tariffPackageId={}, name={}, networkId={}", tariffPackageId, name,
 				networkId);
 
-		// Columns from CS_RAT_TARIFF_PACKAGE DDL:
-		// TARIFF_PACKAGE_ID, TARIFF_PACKAGE_DESC, NETWORK_ID,
-		// END_DATE, PUBLICITY_ID, CHARGE_ID, LAST_MODIFIED_DATE,
-		// DISCOUNT_ON_RENTAL_YN, PACKAGE_TYPE, GRACE_ONE_PERIOD,
-		// GRACE_TWO_PERIOD, EXPIRY_PERIOD, SUBSCRIBER_CATEGORY_ID,
-		// DEFAULT_TARIFF_PACKAGE_YN, IS_CORPORATE_YN, TARIFF_PACK_CATEGORY
 		jdbcTemplate.update("""
 				INSERT INTO CS_RAT_TARIFF_PACKAGE
 				(
@@ -103,11 +95,11 @@ public class TariffPackageRepository {
 		return tariffPackageId;
 	}
 
-	// ── Map Service Plan to Tariff Package: CS_RAT_TARIFF_SERVICE_PACK_MAP ───
-	public void mapServicePlanToTariffPackage(Long networkId, Long tariffPackageId, Long servicePlanId,
+	// ── Map Service Package to Tariff Package: CS_RAT_TARIFF_SERVICE_PACK_MAP ───
+	public void mapServicePackageToTariffPackage(Long networkId, Long tariffPackageId, Long servicePackageId,
 			String tariffPlanType, String chargeId, Integer priority) {
 
-		log.info("Mapping servicePlanId={} as type={} to tariffPackageId={}", servicePlanId, tariffPlanType,
+		log.info("Mapping servicePackageId={} as type={} to tariffPackageId={}", servicePackageId, tariffPlanType,
 				tariffPackageId);
 
 		jdbcTemplate.update("""
@@ -124,9 +116,9 @@ public class TariffPackageRepository {
 				    CREATED_OR_MODIFIED_DATE
 				)
 				VALUES (?, ?, ?, ?, ?, 0, 0, ?, SYSDATE)
-				""", tariffPackageId, servicePlanId, networkId, tariffPlanType, chargeId, priority);
+				""", tariffPackageId, servicePackageId, networkId, tariffPlanType, chargeId, priority);
 
-		log.info("Service plan mapped to tariff package. servicePlanId={}", servicePlanId);
+		log.info("Service package mapped to tariff package. servicePackageId={}", servicePackageId);
 	}
 
 	// ── Sequences ─────────────────────────────────────────────────────────────

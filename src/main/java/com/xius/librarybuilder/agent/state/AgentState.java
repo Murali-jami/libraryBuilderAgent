@@ -41,9 +41,6 @@ public class AgentState {
 
 	private String interruptReason;
 
-	/*
-	 * New Fields
-	 */
 
 	private String workflow;
 

@@ -21,7 +21,7 @@ public class ToolRegistry {
 
 		case "ATP_WORKFLOW" -> atpTool;
 
-		case "TP_WORKFLOW" -> tpTool;
+		case "TP_WORKFLOW" -> tpTool ;
 
 		case "TARIFF_PACKAGE_WORKFLOW" -> tariffPackageTool;
 

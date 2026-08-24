@@ -1,67 +1,28 @@
 package com.xius.librarybuilder.agent.tools;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.xius.librarybuilder.model.AgentContext;
-import com.xius.librarybuilder.model.ParsedIntent;
-import com.xius.librarybuilder.service.PeriodicChargeService;
-import com.xius.librarybuilder.service.TariffPackageService;
+import com.xius.librarybuilder.service.TariffPackageOrchestrator;
 import com.xius.librarybuilder.service.TariffPackageService.TariffPackageResult;
 
 @Component
 public class TariffPackageTool implements WorkflowTool {
 
-	@Autowired
-	private PeriodicChargeService periodicChargeService;
+    private final TariffPackageOrchestrator tariffOrchestrator;
 
-	@Autowired
-	private ATPTool atpTool;
+    TariffPackageTool(TariffPackageOrchestrator tariffOrchestrator) {
+        this.tariffOrchestrator = tariffOrchestrator;
+    }
 
-	@Autowired
-	private TPTool tpTool;
+    @Override
+    public AgentContext execute(AgentContext context) {
 
-	@Autowired
-	private TariffPackageService tariffPackageService;
+        TariffPackageResult result =
+                tariffOrchestrator.execute(context.getIntent());
 
-	@Override
-	public AgentContext execute(AgentContext context) {
+        context.put("tariffPackageResult", result);
 
-		// ParsedIntent intent = context.getIntent();
-
-		// // Step 1 - Create/Resolve Charge
-		// String chargeId =
-		// periodicChargeService
-		// .resolveOrCreatePeriodicCharge(
-		// intent);
-
-		// context.put("chargeId", chargeId);
-
-		// // Step 2 - Create/Resolve ATP
-		// context = atpTool.execute(context);
-
-		// Long atpId =
-		// (Long) context.get("atpId");
-
-		// // Step 3 - Create/Resolve TP
-		// context = tpTool.execute(context);
-
-		// Long tpId =
-		// (Long) context.get("tpId");
-
-		// // Step 4 - Create Tariff Package
-		// TariffPackageResult result =
-		// tariffPackageService
-		// .createOrResolveTariffPackage(
-		// intent,
-		// tpId,
-		// atpId,
-		// chargeId);
-
-		// context.put(
-		// "tariffPackageResult",
-		// result);
-
-		return context;
-	}
+        return context;
+    }
 }

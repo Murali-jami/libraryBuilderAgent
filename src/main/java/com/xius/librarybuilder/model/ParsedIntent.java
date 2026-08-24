@@ -21,52 +21,52 @@ public class ParsedIntent {
     private String atpName;
     private String servicePlanName;
     private String tariffPackageName;
-    private String tariffPlanType; // DATP | AATP
+    private String tariffPlanType; 
 
-    private Long charge;
+    private Double charge;
     private Integer validity;
     private Boolean renewal;
 
     private List<Benefit> benefits;
 
-    private String simImsiFlag;
-    private List<SimRange> simRanges;
+    // private String simImsiFlag;
+    // private List<SimRange> simRanges;
 
-    private String activationNotificationType;
-    private String expiryNotificationType;
-    private Integer expiryNotificationThreshold;
-    private Integer planExpNotifThresholdHrs;
-    private String zoneBasedVipPlanFlagYn;
+    // private String activationNotificationType;
+    // private String expiryNotificationType;
+    // private Integer expiryNotificationThreshold;
+    // private Integer planExpNotifThresholdHrs;
+    // private String zoneBasedVipPlanFlagYn;
 
    // private List<String> workflowReasoning;
 
     // Service Plan fields
-    private String servicePlanType;      
-    private String servicePlanTypeName;  
-    private String serviceType;          
-    private Integer typeOfService;
+    // private String servicePlanType;      
+    // private String servicePlanTypeName;  
+    // private String serviceType;          
+    // private Integer typeOfService;
 
-    private String createdBy;
-    private Integer priority;
-    private String status;
+    // private String createdBy;
+    // private Integer priority;
+    // private String status;
 
-    private Integer planHoursFrom;
-    private Integer planHoursTo;
+    // private Integer planHoursFrom;
+    // private Integer planHoursTo;
 
-    private String limitedHoursYn;
-    private String limitedNetworksYn;
-    private String bndlWithSpYn;
-    private String groupsAllowed;
+    // private String limitedHoursYn;
+    // private String limitedNetworksYn;
+    // private String bndlWithSpYn;
+    // private String groupsAllowed;
 
-    private String allowMtc;
-    private String allowMoc;
-    private String allowNldMo;
-    private String allowIldMo;
-    private String allowData;
-    private String allowNtnlRmData;
-    private String allowIntRmData;
+    // private String allowMtc;
+    // private String allowMoc;
+    // private String allowNldMo;
+    // private String allowIldMo;
+    // private String allowData;
+    // private String allowNtnlRmData;
+    // private String allowIntRmData;
 
-    private String ratingType;
+    // private String ratingType;
      private List<String> serviceTypes;
 
       private String tariffPlanName;
@@ -158,11 +158,11 @@ public class ParsedIntent {
         this.tariffPlanType = tariffPlanType;
     }
 
-    public Long getCharge() {
+    public Double getCharge() {
         return charge;
     }
 
-    public void setCharge(Long charge) {
+    public void setCharge(Double charge) {
         this.charge = charge;
     }
 
@@ -190,61 +190,61 @@ public class ParsedIntent {
         this.benefits = benefits;
     }
 
-    public String getSimImsiFlag() {
-        return simImsiFlag;
-    }
+    // public String getSimImsiFlag() {
+    //     return simImsiFlag;
+    // }
 
-    public void setSimImsiFlag(String simImsiFlag) {
-        this.simImsiFlag = simImsiFlag;
-    }
+    // public void setSimImsiFlag(String simImsiFlag) {
+    //     this.simImsiFlag = simImsiFlag;
+    // }
 
-    public List<SimRange> getSimRanges() {
-        return simRanges;
-    }
+    // public List<SimRange> getSimRanges() {
+    //     return simRanges;
+    // }
 
-    public void setSimRanges(List<SimRange> simRanges) {
-        this.simRanges = simRanges;
-    }
+    // public void setSimRanges(List<SimRange> simRanges) {
+    //     this.simRanges = simRanges;
+    // }
 
-    public String getActivationNotificationType() {
-        return activationNotificationType;
-    }
+    // public String getActivationNotificationType() {
+    //     return activationNotificationType;
+    // }
 
-    public void setActivationNotificationType(String activationNotificationType) {
-        this.activationNotificationType = activationNotificationType;
-    }
+    // public void setActivationNotificationType(String activationNotificationType) {
+    //     this.activationNotificationType = activationNotificationType;
+    // }
 
-    public String getExpiryNotificationType() {
-        return expiryNotificationType;
-    }
+    // public String getExpiryNotificationType() {
+    //     return expiryNotificationType;
+    // }
 
-    public void setExpiryNotificationType(String expiryNotificationType) {
-        this.expiryNotificationType = expiryNotificationType;
-    }
+    // public void setExpiryNotificationType(String expiryNotificationType) {
+    //     this.expiryNotificationType = expiryNotificationType;
+    // }
 
-    public Integer getExpiryNotificationThreshold() {
-        return expiryNotificationThreshold;
-    }
+    // public Integer getExpiryNotificationThreshold() {
+    //     return expiryNotificationThreshold;
+    // }
 
-    public void setExpiryNotificationThreshold(Integer expiryNotificationThreshold) {
-        this.expiryNotificationThreshold = expiryNotificationThreshold;
-    }
+    // public void setExpiryNotificationThreshold(Integer expiryNotificationThreshold) {
+    //     this.expiryNotificationThreshold = expiryNotificationThreshold;
+    // }
 
-    public Integer getPlanExpNotifThresholdHrs() {
-        return planExpNotifThresholdHrs;
-    }
+    // public Integer getPlanExpNotifThresholdHrs() {
+    //     return planExpNotifThresholdHrs;
+    // }
 
-    public void setPlanExpNotifThresholdHrs(Integer planExpNotifThresholdHrs) {
-        this.planExpNotifThresholdHrs = planExpNotifThresholdHrs;
-    }
+    // public void setPlanExpNotifThresholdHrs(Integer planExpNotifThresholdHrs) {
+    //     this.planExpNotifThresholdHrs = planExpNotifThresholdHrs;
+    // }
 
-    public String getZoneBasedVipPlanFlagYn() {
-        return zoneBasedVipPlanFlagYn;
-    }
+    // public String getZoneBasedVipPlanFlagYn() {
+    //     return zoneBasedVipPlanFlagYn;
+    // }
 
-    public void setZoneBasedVipPlanFlagYn(String zoneBasedVipPlanFlagYn) {
-        this.zoneBasedVipPlanFlagYn = zoneBasedVipPlanFlagYn;
-    }
+    // public void setZoneBasedVipPlanFlagYn(String zoneBasedVipPlanFlagYn) {
+    //     this.zoneBasedVipPlanFlagYn = zoneBasedVipPlanFlagYn;
+    // }
 
 //    public List<String> getWorkflowReasoning() {
 //        return workflowReasoning;
@@ -254,171 +254,171 @@ public class ParsedIntent {
 //        this.workflowReasoning = workflowReasoning;
 //    }
 
-    public String getServicePlanType() {
-        return servicePlanType;
-    }
+    // public String getServicePlanType() {
+    //     return servicePlanType;
+    // }
 
-    public void setServicePlanType(String servicePlanType) {
-        this.servicePlanType = servicePlanType;
-    }
+    // public void setServicePlanType(String servicePlanType) {
+    //     this.servicePlanType = servicePlanType;
+    // }
 
-    public String getServicePlanTypeName() {
-        return servicePlanTypeName;
-    }
+    // public String getServicePlanTypeName() {
+    //     return servicePlanTypeName;
+    // }
 
-    public void setServicePlanTypeName(String servicePlanTypeName) {
-        this.servicePlanTypeName = servicePlanTypeName;
-    }
+    // public void setServicePlanTypeName(String servicePlanTypeName) {
+    //     this.servicePlanTypeName = servicePlanTypeName;
+    // }
 
-    public String getServiceType() {
-        return serviceType;
-    }
+    // public String getServiceType() {
+    //     return serviceType;
+    // }
 
-    public void setServiceType(String serviceType) {
-        this.serviceType = serviceType;
-    }
+    // public void setServiceType(String serviceType) {
+    //     this.serviceType = serviceType;
+    // }
 
-    public Integer getTypeOfService() {
-        return typeOfService;
-    }
+    // public Integer getTypeOfService() {
+    //     return typeOfService;
+    // }
 
-    public void setTypeOfService(Integer typeOfService) {
-        this.typeOfService = typeOfService;
-    }
+    // public void setTypeOfService(Integer typeOfService) {
+    //     this.typeOfService = typeOfService;
+    // }
 
-    public String getCreatedBy() {
-        return createdBy;
-    }
+    // public String getCreatedBy() {
+    //     return createdBy;
+    // }
 
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
+    // public void setCreatedBy(String createdBy) {
+    //     this.createdBy = createdBy;
+    // }
 
-    public Integer getPriority() {
-        return priority;
-    }
+    // public Integer getPriority() {
+    //     return priority;
+    // }
 
-    public void setPriority(Integer priority) {
-        this.priority = priority;
-    }
+    // public void setPriority(Integer priority) {
+    //     this.priority = priority;
+    // }
 
-    public String getStatus() {
-        return status;
-    }
+    // public String getStatus() {
+    //     return status;
+    // }
 
-    public void setStatus(String status) {
-        this.status = status;
-    }
+    // public void setStatus(String status) {
+    //     this.status = status;
+    // }
 
-    public Integer getPlanHoursFrom() {
-        return planHoursFrom;
-    }
+    // public Integer getPlanHoursFrom() {
+    //     return planHoursFrom;
+    // }
 
-    public void setPlanHoursFrom(Integer planHoursFrom) {
-        this.planHoursFrom = planHoursFrom;
-    }
+    // public void setPlanHoursFrom(Integer planHoursFrom) {
+    //     this.planHoursFrom = planHoursFrom;
+    // }
 
-    public Integer getPlanHoursTo() {
-        return planHoursTo;
-    }
+    // public Integer getPlanHoursTo() {
+    //     return planHoursTo;
+    // }
 
-    public void setPlanHoursTo(Integer planHoursTo) {
-        this.planHoursTo = planHoursTo;
-    }
+    // public void setPlanHoursTo(Integer planHoursTo) {
+    //     this.planHoursTo = planHoursTo;
+    // }
 
-    public String getLimitedHoursYn() {
-        return limitedHoursYn;
-    }
+    // public String getLimitedHoursYn() {
+    //     return limitedHoursYn;
+    // }
 
-    public void setLimitedHoursYn(String limitedHoursYn) {
-        this.limitedHoursYn = limitedHoursYn;
-    }
+    // public void setLimitedHoursYn(String limitedHoursYn) {
+    //     this.limitedHoursYn = limitedHoursYn;
+    // }
 
-    public String getLimitedNetworksYn() {
-        return limitedNetworksYn;
-    }
+    // public String getLimitedNetworksYn() {
+    //     return limitedNetworksYn;
+    // }
 
-    public void setLimitedNetworksYn(String limitedNetworksYn) {
-        this.limitedNetworksYn = limitedNetworksYn;
-    }
+    // public void setLimitedNetworksYn(String limitedNetworksYn) {
+    //     this.limitedNetworksYn = limitedNetworksYn;
+    // }
 
-    public String getBndlWithSpYn() {
-        return bndlWithSpYn;
-    }
+    // public String getBndlWithSpYn() {
+    //     return bndlWithSpYn;
+    // }
 
-    public void setBndlWithSpYn(String bndlWithSpYn) {
-        this.bndlWithSpYn = bndlWithSpYn;
-    }
+    // public void setBndlWithSpYn(String bndlWithSpYn) {
+    //     this.bndlWithSpYn = bndlWithSpYn;
+    // }
 
-    public String getGroupsAllowed() {
-        return groupsAllowed;
-    }
+    // public String getGroupsAllowed() {
+    //     return groupsAllowed;
+    // }
 
-    public void setGroupsAllowed(String groupsAllowed) {
-        this.groupsAllowed = groupsAllowed;
-    }
+    // public void setGroupsAllowed(String groupsAllowed) {
+    //     this.groupsAllowed = groupsAllowed;
+    // }
 
-    public String getAllowMtc() {
-        return allowMtc;
-    }
+    // public String getAllowMtc() {
+    //     return allowMtc;
+    // }
 
-    public void setAllowMtc(String allowMtc) {
-        this.allowMtc = allowMtc;
-    }
+    // public void setAllowMtc(String allowMtc) {
+    //     this.allowMtc = allowMtc;
+    // }
 
-    public String getAllowMoc() {
-        return allowMoc;
-    }
+    // public String getAllowMoc() {
+    //     return allowMoc;
+    // }
 
-    public void setAllowMoc(String allowMoc) {
-        this.allowMoc = allowMoc;
-    }
+    // public void setAllowMoc(String allowMoc) {
+    //     this.allowMoc = allowMoc;
+    // }
 
-    public String getAllowNldMo() {
-        return allowNldMo;
-    }
+    // public String getAllowNldMo() {
+    //     return allowNldMo;
+    // }
 
-    public void setAllowNldMo(String allowNldMo) {
-        this.allowNldMo = allowNldMo;
-    }
+    // public void setAllowNldMo(String allowNldMo) {
+    //     this.allowNldMo = allowNldMo;
+    // }
 
-    public String getAllowIldMo() {
-        return allowIldMo;
-    }
+    // public String getAllowIldMo() {
+    //     return allowIldMo;
+    // }
 
-    public void setAllowIldMo(String allowIldMo) {
-        this.allowIldMo = allowIldMo;
-    }
+    // public void setAllowIldMo(String allowIldMo) {
+    //     this.allowIldMo = allowIldMo;
+    // }
 
-    public String getAllowData() {
-        return allowData;
-    }
+    // public String getAllowData() {
+    //     return allowData;
+    // }
 
-    public void setAllowData(String allowData) {
-        this.allowData = allowData;
-    }
+    // public void setAllowData(String allowData) {
+    //     this.allowData = allowData;
+    // }
 
-    public String getAllowNtnlRmData() {
-        return allowNtnlRmData;
-    }
+    // public String getAllowNtnlRmData() {
+    //     return allowNtnlRmData;
+    // }
 
-    public void setAllowNtnlRmData(String allowNtnlRmData) {
-        this.allowNtnlRmData = allowNtnlRmData;
-    }
+    // public void setAllowNtnlRmData(String allowNtnlRmData) {
+    //     this.allowNtnlRmData = allowNtnlRmData;
+    // }
 
-    public String getAllowIntRmData() {
-        return allowIntRmData;
-    }
+    // public String getAllowIntRmData() {
+    //     return allowIntRmData;
+    // }
 
-    public void setAllowIntRmData(String allowIntRmData) {
-        this.allowIntRmData = allowIntRmData;
-    }
+    // public void setAllowIntRmData(String allowIntRmData) {
+    //     this.allowIntRmData = allowIntRmData;
+    // }
 
-    public String getRatingType() {
-        return ratingType;
-    }
+    // public String getRatingType() {
+    //     return ratingType;
+    // }
 
-    public void setRatingType(String ratingType) {
-        this.ratingType = ratingType;
-    }
+    // public void setRatingType(String ratingType) {
+    //     this.ratingType = ratingType;
+    // }
 }

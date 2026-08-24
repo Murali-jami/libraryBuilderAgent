@@ -98,28 +98,28 @@ public class BundleService {
 
 		request.setImmediateFlag(bundleProperties.getImmediateFlag());
 
-		request.setSimImsiFlag(
-				intent.getSimImsiFlag() != null ? intent.getSimImsiFlag() : bundleProperties.getSimImsiFlag());
+		// request.setSimImsiFlag(
+		// 		intent.getSimImsiFlag() != null ? intent.getSimImsiFlag() : bundleProperties.getSimImsiFlag());
 
-		request.setActivationNotificationType(
-				intent.getActivationNotificationType() != null ? intent.getActivationNotificationType()
-						: bundleProperties.getActivationNotificationType());
+		// request.setActivationNotificationType(
+		// 		intent.getActivationNotificationType() != null ? intent.getActivationNotificationType()
+		// 				: bundleProperties.getActivationNotificationType());
 
-		request.setExpiryNotificationType(
-				intent.getExpiryNotificationType() != null ? intent.getExpiryNotificationType()
-						: bundleProperties.getExpiryNotificationType());
+		// request.setExpiryNotificationType(
+		// 		intent.getExpiryNotificationType() != null ? intent.getExpiryNotificationType()
+		// 				: bundleProperties.getExpiryNotificationType());
 
-		request.setExpiryNotificationThreshold(
-				intent.getExpiryNotificationThreshold() != null ? intent.getExpiryNotificationThreshold()
-						: bundleProperties.getExpiryNotificationThreshold());
+		// request.setExpiryNotificationThreshold(
+		// 		intent.getExpiryNotificationThreshold() != null ? intent.getExpiryNotificationThreshold()
+		// 				: bundleProperties.getExpiryNotificationThreshold());
 
-		request.setPlanExpNotifThresholdHrs(
-				intent.getPlanExpNotifThresholdHrs() != null ? intent.getPlanExpNotifThresholdHrs()
-						: bundleProperties.getPlanExpNotifThresholdHrs());
+		// request.setPlanExpNotifThresholdHrs(
+		// 		intent.getPlanExpNotifThresholdHrs() != null ? intent.getPlanExpNotifThresholdHrs()
+		// 				: bundleProperties.getPlanExpNotifThresholdHrs());
 
-		request.setZoneBasedVipPlanFlagYn(
-				intent.getZoneBasedVipPlanFlagYn() != null ? intent.getZoneBasedVipPlanFlagYn()
-						: bundleProperties.getZoneBasedVipPlanFlagYn());
+		// request.setZoneBasedVipPlanFlagYn(
+		// 		intent.getZoneBasedVipPlanFlagYn() != null ? intent.getZoneBasedVipPlanFlagYn()
+		// 				: bundleProperties.getZoneBasedVipPlanFlagYn());
 
 		Integer validity = intent.getValidity() != null ? intent.getValidity() : bundleProperties.getValidityDays();
 
@@ -136,10 +136,10 @@ public class BundleService {
 
 	private List<SimRange> resolveSimRanges(ParsedIntent intent) {
 
-		if (intent.getSimRanges() != null && !intent.getSimRanges().isEmpty()) {
+		// if (intent.getSimRanges() != null && !intent.getSimRanges().isEmpty()) {
 
-			return intent.getSimRanges();
-		}
+		// 	return intent.getSimRanges();
+		// }
 
 		SimRange range = new SimRange();
 
